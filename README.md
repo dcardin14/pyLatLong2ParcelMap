@@ -40,8 +40,11 @@ An offline county file does **not** eliminate the need to download the land parc
 ## Test
 
 ```bash
-python -m unittest discover -s tests -v
+python -m pytest tests/ -v
 ```
+
+(The checkout and resubscription tests are pytest-style functions, so
+`python -m unittest discover -s tests` only runs the coordinate parser tests.)
 
 ## Changes from the Windows-oriented script
 

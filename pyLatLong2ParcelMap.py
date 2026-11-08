@@ -1,3 +1,4 @@
+import glob
 import os
 import re
 import sys
@@ -187,8 +188,6 @@ def extract_zip(zip_path, fips):
 
     return target_dir
 
-import glob
-import os
 
 def create_map(gdf, parcel, lat, lon, county_name):
 

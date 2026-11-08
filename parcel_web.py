@@ -831,7 +831,8 @@ def forgot_password():
     <html lang="en">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="viewport"
+              content="width=device-width, initial-scale=1">
         <title>Reset Password - Texas Parcel Mapper</title>
     </head>
     <body style="font-family:Arial;max-width:450px;
@@ -842,7 +843,8 @@ def forgot_password():
             <label>Email address</label>
             <input type="email" name="email" required
                    autocomplete="email"
-                   style="display:block;width:100%;margin:10px 0 20px;">
+                   style="display:block;width:100%;
+                          margin:10px 0 20px;">
             <button type="submit">Send Reset Link</button>
         </form>
         <p><a href="/login">Back to Login</a></p>
