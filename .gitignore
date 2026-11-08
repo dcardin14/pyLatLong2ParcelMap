@@ -267,3 +267,9 @@ instance/
 *.db
 *.sqlite
 *.sqlite3
+
+# Backup files
+*.bak
+
+# Spreadsheet documents
+*.xlsx
