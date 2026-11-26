@@ -14,7 +14,8 @@ import textwrap
 
 COUNTY_FILE = "counties/txdot_counties.geojson"
 
-CACHE_DIR = "cache"
+#CACHE_DIR = "cache"
+CACHE_DIR = os.environ.get("PARCEL_CACHE_DIR", "cache") #Use persistent disk
 OUTPUT_DIR = "output"
 
 DOWNLOAD_BASE = (
@@ -22,9 +23,6 @@ DOWNLOAD_BASE = (
     "LCD/collection/stratmap-2026-land-parcels/"
     "items/shp/"
 )
-
-
-
 
 def find_county(lat, lon):
 
