@@ -1042,17 +1042,17 @@ def login():
                 using your current location or a GPS-tagged photo.
             </p>
             <iframe
-                src="https://www.youtube-nocookie.com/embed/hiy3ULGa0Q4"
+                src="https://www.youtube-nocookie.com/embed/8dVNDFuzJ_U"
                 title="Texas Parcel Mapper Demonstration"
-                width="450" height="253"
-                style="display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:8px;"
+                width="420" height="640"
+                style="display:block;width:100%;height:auto;aspect-ratio:21/32;border:0;border-radius:8px;"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"
                 allow="encrypted-media; picture-in-picture; fullscreen"
                 allowfullscreen>
             </iframe>
             <p style="text-align:center;font-size:14px;">
-                <a href="https://youtu.be/hiy3ULGa0Q4" target="_blank"
+                <a href="https://youtu.be/8dVNDFuzJ_U" target="_blank"
                    rel="noopener noreferrer" style="color:#1769aa;">
                     Watch on YouTube
                 </a>
