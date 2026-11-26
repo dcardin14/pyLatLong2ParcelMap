@@ -1030,7 +1030,35 @@ def login():
 
         <p style="text-align:center;color:#555;font-size:14px;">
             Start your 7-day free trial
-        </p>    </body>
+        </p>
+
+        <section aria-labelledby="demo-heading"
+                 style="margin-top:28px;padding-top:20px;border-top:1px solid #ccc;">
+            <h2 id="demo-heading" style="text-align:center;font-size:22px;">
+                Watch a Demonstration
+            </h2>
+            <p style="text-align:center;color:#555;line-height:1.5;">
+                See how Texas Parcel Mapper identifies property ownership
+                using your current location or a GPS-tagged photo.
+            </p>
+            <iframe
+                src="https://www.youtube-nocookie.com/embed/hiy3ULGa0Q4"
+                title="Texas Parcel Mapper Demonstration"
+                width="450" height="253"
+                style="display:block;width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:8px;"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="encrypted-media; picture-in-picture; fullscreen"
+                allowfullscreen>
+            </iframe>
+            <p style="text-align:center;font-size:14px;">
+                <a href="https://youtu.be/hiy3ULGa0Q4" target="_blank"
+                   rel="noopener noreferrer" style="color:#1769aa;">
+                    Watch on YouTube
+                </a>
+            </p>
+        </section>
+    </body>
     </html>
     """.replace("{success_message}", success_message)
 #----------------------------------------------------------------------
