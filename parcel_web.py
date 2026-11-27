@@ -20,7 +20,7 @@ import stripe
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from sqlalchemy.exc import IntegrityError
-from flask import Flask, abort, render_template_string, request, send_file, url_for, Response, redirect
+from flask import Flask, abort, render_template, render_template_string, request, send_file, url_for, Response, redirect
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from werkzeug.exceptions import RequestEntityTooLarge
@@ -130,6 +130,7 @@ RESULT_TTL = 60 * 60
 def require_authentication():
     # These pages must be accessible without an existing account.
     public_endpoints = {
+        "home", "robots_txt", "sitemap_xml",
         "register", "login", "logout",
         "subscribe", "stripe_webhook", "checkout_success", "static",
         "billing",
@@ -714,7 +715,7 @@ def checkout_success():
     <body style="font-family:Arial;max-width:500px;margin:60px auto;padding:20px;">
     <h1>Your free trial has started!</h1>
     <p>Your Texas Parcel Mapper subscription is ready.</p>
-    <p><a href="/">Open Texas Parcel Mapper</a></p>
+    <p><a href="{url_for('index')}">Open Texas Parcel Mapper</a></p>
     <script>
     (function() {{
       var key = {storage_key};
@@ -1594,7 +1595,37 @@ def too_large(_):
     return render_template_string(PAGE, error="File exceeds 25 MB. Please choose a smaller original photo.", result=None), 413
 
 
-@app.route("/", methods=["GET", "POST"])
+@app.route("/")
+def home():
+    return render_template("home.html")
+
+@app.route("/robots.txt")
+def robots_txt():
+    return Response(
+        "User-agent: *\n"
+        "Allow: /\n"
+        "Disallow: /app\n"
+        "Disallow: /map/\n"
+        "Disallow: /geojson/\n"
+        "Disallow: /billing\n"
+        "Disallow: /checkout-success\n"
+        "Sitemap: https://texasparcelmapper.com/sitemap.xml\n",
+        mimetype="text/plain"
+    )
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    return Response(
+        """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://texasparcelmapper.com/</loc>
+    </url>
+</urlset>""",
+        mimetype="application/xml"
+    )
+
+@app.route("/app", methods=["GET", "POST"])
 def index():
     purge_old_results()
     if request.method == "GET":

@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Texas Parcel Mapper | Find Texas Property Owners Using GPS</title>
+
+    <meta name="description"
+          content="Identify Texas property owners, locate parcel boundaries and generate downloadable parcel maps using your phone's GPS or a geotagged photograph.">
+
+    <link rel="canonical" href="https://texasparcelmapper.com/">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/marketing.css') }}">
+</head>
+<body>
+
+<header>
+    <nav>
+        <a class="brand" href="/">Texas Parcel Mapper</a>
+        <a href="{{ url_for('login') }}">Customer Login</a>
+    </nav>
+</header>
+
+<main>
+
+    <section class="hero">
+        <p class="eyebrow">BUILT FOR TEXAS LAND PROFESSIONALS</p>
+
+        <h1>Find Texas Property Owners Using Your Phone's GPS</h1>
+
+        <p>
+            Identify parcels, retrieve available ownership
+            information, view property boundaries and generate
+            downloadable parcel maps directly from the field.
+        </p>
+
+        <a class="button" href="{{ url_for('register') }}">
+            Start Your 7-Day Free Trial
+        </a>
+
+        <p class="pricing">
+            $19.99/month after trial.
+            Payment card required. Cancel anytime.
+        </p>
+
+        <a href="{{ url_for('index') }}">
+            Already a subscriber? Open Parcel Mapper
+        </a>
+    </section>
+
+    <section>
+        <h2>How Texas Parcel Mapper Works</h2>
+
+        <div class="features">
+            <article>
+                <h3>1. Locate</h3>
+                <p>
+                    Use your phone's current GPS location
+                    or upload an original GPS-tagged photograph.
+                </p>
+            </article>
+
+            <article>
+                <h3>2. Identify</h3>
+                <p>
+                    Review available property ownership information
+                    and confirm the correct parcel using an
+                    interactive map.
+                </p>
+            </article>
+
+            <article>
+                <h3>3. Download</h3>
+                <p>
+                    Generate and save a parcel map and
+                    review the associated property information.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <section class="demo">
+        <h2>Watch Texas Parcel Mapper in Action</h2>
+
+        <iframe
+            src="https://www.youtube-nocookie.com/embed/8dVNDFuzJ_U"
+            title="Texas Parcel Mapper demonstration"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="encrypted-media; picture-in-picture; fullscreen"
+            allowfullscreen>
+        </iframe>
+    </section>
+
+    <section>
+        <h2>Designed for Land Professionals</h2>
+
+        <p>
+            Texas Parcel Mapper helps professionals identify
+            properties in the field, particularly in rural
+            areas where a street address may not be available.
+        </p>
+
+        <div class="features">
+            <article>
+                <h3>Landmen</h3>
+                <p>Identify parcels during field investigations
+                   and land acquisition projects.</p>
+            </article>
+
+            <article>
+                <h3>Right-of-Way Agents</h3>
+                <p>Locate parcels and retrieve available ownership
+                   information while working in the field.</p>
+            </article>
+
+            <article>
+                <h3>Other Land Professionals</h3>
+                <p>Connect geographic locations with available
+                   Texas parcel records.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="cta">
+        <h2>Spend Less Time Identifying Parcels</h2>
+
+        <a class="button" href="{{ url_for('register') }}">
+            Start Your Free Trial
+        </a>
+
+        <p>Seven days free. Then $19.99 per month.</p>
+    </section>
+
+</main>
+
+<footer>
+    <p>&copy; 2026 Texas Parcel Mapper</p>
+
+    <p>
+        Parcel boundaries and ownership information are based
+        on available appraisal and GIS records and should be
+        independently verified. This service does not provide
+        a title opinion or land survey.
+    </p>
+</footer>
+
+</body>
+</html>
