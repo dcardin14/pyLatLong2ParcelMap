@@ -123,6 +123,12 @@ h2 {
     text-align: center;
 }
 
+.demo-videos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
 .demo iframe {
     display: block;
     width: 100%;
@@ -159,7 +165,8 @@ footer p {
         padding: 24px;
     }
 
-    .features {
+    .features,
+    .demo-videos {
         grid-template-columns: 1fr;
     }
 
