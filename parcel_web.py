@@ -775,30 +775,124 @@ def logout():
 # masked initially; JavaScript enhances the form but the server validates it.
 PASSWORD_FORM_STYLE = """
 <style>
+    :root {
+        color:#192a3b;background:#f2f5f8;
+        font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+        color-scheme:light;
+    }
+    *, *::before, *::after { box-sizing:border-box; }
+    body { margin:0; }
+    .auth-card {
+        width:min(100% - 32px, 460px);
+        margin:40px auto;
+        padding:28px;
+        background:#fff;
+        border:1px solid #dce4ec;
+        border-radius:16px;
+        box-shadow:0 3px 20px #192a3b0b;
+    }
+    .auth-brand {
+        display:inline-block;margin:0 0 16px;
+        color:#135e9a;font-size:15px;font-weight:750;text-decoration:none;
+    }
+    .auth-card h1 {
+        margin:0 0 8px;font-size:clamp(1.45rem, 5.6vw, 1.8rem);
+        line-height:1.2;letter-spacing:-.025em;
+    }
+    .auth-intro {
+        color:#596a77;margin:0 0 24px;font-size:15px;line-height:1.5;
+    }
+    .auth-card h1 + form { margin-top:24px; }
+    .auth-card a { color:#135e9a; }
+    .auth-card a:hover { text-decoration:underline; }
+    .auth-card label {
+        display:block;margin:17px 0 7px;color:#192a3b;
+        font-size:14px;font-weight:650;line-height:1.3;
+    }
+    .auth-card label:first-child { margin-top:0; }
+    .auth-card input {
+        display:block;width:100%;min-width:0;min-height:48px;
+        padding:12px 13px;border:1px solid #b8c5d0;border-radius:9px;
+        color:#192a3b;background:#fff;font:inherit;font-size:16px;
+    }
     .password-control {
-        display:flex;align-items:stretch;gap:8px;margin:10px 0 20px;
+        display:flex;align-items:stretch;min-width:0;min-height:48px;
+        border:1px solid #b8c5d0;border-radius:9px;background:#fff;
     }
     .password-control input {
-        flex:1;min-width:0;width:100%;box-sizing:border-box;
-        min-height:44px;padding:8px;font-size:16px;
+        flex:1;min-width:0;width:100%;min-height:46px;border:0;
+        border-radius:8px;padding:11px 13px;
     }
     .password-toggle {
-        flex:none;min-width:64px;min-height:44px;padding:8px 12px;
-        border:1px solid #999;border-radius:4px;background:#fff;
-        color:#1769aa;font:inherit;cursor:pointer;
+        flex:none;min-width:66px;min-height:46px;padding:8px 11px;
+        border:0;border-left:1px solid #e0e6ed;border-radius:0 8px 8px 0;
+        background:#f5f8fb;color:#135e9a;font:inherit;font-size:14px;
+        font-weight:650;cursor:pointer;
     }
+    .password-toggle:hover { background:#e8f1f9; }
     .password-toggle[hidden] { display:none; }
+    .auth-card input:focus-visible,
+    .auth-card a:focus-visible,
+    .auth-card button:focus-visible {
+        outline:2px solid #135e9a;outline-offset:3px;
+    }
+    .password-control:focus-within {
+        border-color:#135e9a;box-shadow:0 0 0 3px #135e9a22;
+    }
+    .password-control input:focus-visible { outline:none; }
     .password-hint {
-        color:#555;font-size:14px;margin:-12px 0 20px;
+        color:#596a77;font-size:13px;line-height:1.45;margin:7px 0 0;
     }
     .password-match {
-        margin:-12px 0 20px;min-height:1.2em;font-size:14px;
+        font-size:13px;line-height:1.45;min-height:0;margin:6px 0 0;
     }
+    .password-match:empty { margin:0; }
     .password-match[data-match="yes"] { color:#176b35; }
     .password-match[data-match="no"] { color:#a12020; }
-    .password-error {
+    .password-error, .auth-notice {
         background:#fff3e0;color:#8a4500;padding:12px;
-        border-radius:6px;margin:16px 0;
+        border-radius:9px;margin:0 0 18px;font-size:14px;line-height:1.5;
+    }
+    .auth-notice { background:#e8f5e9;color:#176b35; }
+    .auth-primary, .auth-secondary {
+        display:block;width:100%;min-height:48px;padding:13px 16px;
+        border:1px solid #135e9a;border-radius:9px;font:inherit;
+        font-size:16px;font-weight:700;line-height:1.35;
+        text-align:center;text-decoration:none;cursor:pointer;
+    }
+    .auth-primary {
+        margin:24px 0 0;background:#135e9a;color:#fff;
+    }
+    .auth-primary:hover { background:#0e4f85; }
+    .auth-secondary { color:#135e9a;background:#fff; }
+    .auth-secondary:hover { background:#f1f6fa; }
+    .auth-footer {
+        text-align:center;color:#596a77;margin:20px 0 0;
+        font-size:14px;line-height:1.5;
+    }
+    .auth-footer a { font-weight:650; }
+    .auth-separator {
+        display:flex;align-items:center;gap:12px;margin:26px 0 16px;
+        color:#596a77;font-size:12px;text-align:center;
+    }
+    .auth-separator::before, .auth-separator::after {
+        content:"";flex:1;border-top:1px solid #dce4ec;
+    }
+    .auth-demo {
+        margin-top:26px;padding-top:22px;border-top:1px solid #dce4ec;
+        text-align:center;
+    }
+    .auth-demo h2 { font-size:19px;margin:0 0 8px; }
+    .auth-demo p { color:#596a77;line-height:1.5;font-size:14px; }
+    .auth-demo iframe {
+        display:block;width:100%;height:auto;aspect-ratio:21/32;
+        border:0;border-radius:9px;
+    }
+    @media (max-width:480px) {
+        .auth-card { width:calc(100% - 24px);margin:20px auto;padding:22px; }
+    }
+    @media (max-width:360px) {
+        .auth-card { padding:18px; }
     }
 </style>
 """
@@ -923,7 +1017,7 @@ def forgot_password():
                 except Exception:
                     app.logger.exception("Password reset email failed")
 
-    return f"""
+    return render_password_page("""
     <!doctype html>
     <html lang="en">
     <head>
@@ -931,23 +1025,26 @@ def forgot_password():
         <meta name="viewport"
               content="width=device-width, initial-scale=1">
         <title>Reset Password - Texas Parcel Mapper</title>
+        {{ password_style|safe }}
     </head>
-    <body style="font-family:Arial;max-width:450px;
-                 margin:60px auto;padding:20px;">
+    <body>
+      <main class="auth-card">
+        <a class="auth-brand" href="/">Texas Parcel Mapper</a>
         <h1>Forgot Your Password?</h1>
-        <p>{message}</p>
+        <p class="auth-intro">Enter your account email to request a reset link.</p>
+        {% if message %}
+        <div class="auth-notice" role="status">{{ message }}</div>
+        {% endif %}
         <form method="post">
-            <label>Email address</label>
-            <input type="email" name="email" required
-                   autocomplete="email"
-                   style="display:block;width:100%;
-                          margin:10px 0 20px;">
-            <button type="submit">Send Reset Link</button>
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" required autocomplete="email">
+            <button type="submit" class="auth-primary">Send Reset Link</button>
         </form>
-        <p><a href="/login">Back to Login</a></p>
+        <p class="auth-footer"><a href="/login">Back to Login</a></p>
+      </main>
     </body>
     </html>
-    """
+    """, message=message)
 
 
 @app.route("/reset-password/<token>", methods=["GET", "POST"])
@@ -1008,8 +1105,9 @@ def reset_password(token):
         <title>New Password - Texas Parcel Mapper</title>
         {{ password_style|safe }}
     </head>
-    <body style="font-family:Arial;max-width:450px;
-                 margin:60px auto;padding:20px;">
+    <body>
+      <main class="auth-card">
+        <a class="auth-brand" href="/">Texas Parcel Mapper</a>
         <h1>Choose a New Password</h1>
         {% if error %}
         <div class="password-error" role="alert">{{ error }}</div>
@@ -1036,8 +1134,10 @@ def reset_password(token):
             </div>
             <p id="password-match" class="password-match" role="status" aria-live="polite"></p>
 
-            <button type="submit">Reset Password</button>
+            <button type="submit" class="auth-primary">Reset Password</button>
         </form>
+        <p class="auth-footer"><a href="/login">Back to Login</a></p>
+      </main>
         {{ password_script|safe }}
     </body>
     </html>
@@ -1061,9 +1161,7 @@ def login():
     success_message = ""
     if request.args.get("error") == "invalid":
         success_message = """
-        <div style="background:#fff3e0;color:#8a4500;
-                    padding:16px;border-radius:8px;
-                    margin-bottom:20px;">
+        <div class="password-error" role="alert">
             <strong>Unable to sign in.</strong>
             <p style="margin-bottom:0;">
                 Please check your email and password.
@@ -1074,9 +1172,7 @@ def login():
         """
     if request.args.get("registered") == "1":
         success_message = """
-        <div style="background:#e8f5e9;color:#176b35;
-                    padding:16px;border-radius:8px;
-                    margin-bottom:20px;">
+        <div class="auth-notice" role="status">
             <strong>Account created successfully!</strong>
             <p style="margin-bottom:0;">
                 Please sign in to start your 7-day free trial.
@@ -1093,14 +1189,14 @@ def login():
         <title>Login - Texas Parcel Mapper</title>
         {{ password_style|safe }}
     </head>
-    <body style="font-family:Arial;max-width:450px;margin:60px auto;padding:20px;">
+    <body>
+      <main class="auth-card">
+        <a class="auth-brand" href="/">Texas Parcel Mapper</a>
         <h1>Customer Login</h1>
         {{ success_message|safe }}
         <form method="post" action="/login">
-            <label>Email address</label>
-            <input type="email" name="email" required
-                   autocomplete="email"
-                   style="display:block;width:100%;margin:10px 0 20px;">
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" required autocomplete="email">
 
             <label for="password">Password</label>
             <div class="password-control">
@@ -1110,40 +1206,19 @@ def login():
                         data-password-label="password">Show</button>
             </div>
 
-        <button type="submit">Sign In</button>
+            <button type="submit" class="auth-primary">Sign In</button>
         </form>
 
-        <p style="text-align:center;margin-top:18px;">
-            <a href="/forgot-password"
-            style="color:#1769aa;text-decoration:none;">
-                Forgot your password?
-            </a>
-        </p>
-        <div style="display:flex;align-items:center;gap:12px;margin:28px 0 18px;">
-            <div style="flex:1;border-top:1px solid #ccc;"></div>
-            <span style="font-size:12px;color:#666;text-align:center;">
-                NEW TO TEXAS PARCEL MAPPER?
-            </span>
-            <div style="flex:1;border-top:1px solid #ccc;"></div>
-        </div>
+        <p class="auth-footer"><a href="/forgot-password">Forgot your password?</a></p>
+        <div class="auth-separator">New to Texas Parcel Mapper?</div>
+        <a href="/register" class="auth-secondary">Create an Account</a>
+        <p class="auth-footer">Start your 7-day free trial</p>
 
-        <a href="/register"
-           style="display:block;background:#1769aa;color:white;
-                  padding:16px;text-align:center;border-radius:8px;
-                  font-size:18px;font-weight:bold;text-decoration:none;">
-            Create an Account
-        </a>
-
-        <p style="text-align:center;color:#555;font-size:14px;">
-            Start your 7-day free trial
-        </p>
-
-        <section aria-labelledby="demo-heading"
-                 style="margin-top:28px;padding-top:20px;border-top:1px solid #ccc;">
-            <h2 id="demo-heading" style="text-align:center;font-size:22px;">
+        <section aria-labelledby="demo-heading" class="auth-demo">
+            <h2 id="demo-heading">
                 Watch a Demonstration
             </h2>
-            <p style="text-align:center;color:#555;line-height:1.5;">
+            <p>
                 See how Texas Parcel Mapper identifies property ownership
                 using your current location or a GPS-tagged photo.
             </p>
@@ -1151,19 +1226,19 @@ def login():
                 src="https://www.youtube-nocookie.com/embed/8dVNDFuzJ_U"
                 title="Texas Parcel Mapper Demonstration"
                 width="420" height="640"
-                style="display:block;width:100%;height:auto;aspect-ratio:21/32;border:0;border-radius:8px;"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"
                 allow="encrypted-media; picture-in-picture; fullscreen"
                 allowfullscreen>
             </iframe>
-            <p style="text-align:center;font-size:14px;">
+            <p>
                 <a href="https://youtu.be/8dVNDFuzJ_U" target="_blank"
-                   rel="noopener noreferrer" style="color:#1769aa;">
+                   rel="noopener noreferrer">
                     Watch on YouTube
                 </a>
             </p>
         </section>
+      </main>
         {{ password_script|safe }}
     </body>
     </html>
@@ -1214,9 +1289,11 @@ def register_form(email="", error="", status=200):
         <title>Create Account - Texas Parcel Mapper</title>
         {{ password_style|safe }}
     </head>
-    <body style="font-family:Arial;max-width:450px;margin:60px auto;padding:20px;">
+    <body>
+      <main class="auth-card">
+        <a class="auth-brand" href="/">Texas Parcel Mapper</a>
         <h1>Create Your Account</h1>
-        <p>Start your 7-day free trial.</p>
+        <p class="auth-intro">Start your 7-day free trial.</p>
 
         {% if error %}
         <div class="password-error" role="alert">{{ error }}</div>
@@ -1224,7 +1301,7 @@ def register_form(email="", error="", status=200):
         <form method="post" action="/register" data-password-confirmation>
             <label for="email">Email address</label>
             <input type="email" id="email" name="email" required maxlength="255" value="{{ email }}"
-                   autocomplete="email" style="display:block;width:100%;margin:10px 0 20px;">
+                   autocomplete="email">
 
             <label for="password">Password</label>
             <div class="password-control">
@@ -1247,8 +1324,10 @@ def register_form(email="", error="", status=200):
             </div>
             <p id="password-match" class="password-match" role="status" aria-live="polite"></p>
 
-            <button type="submit">Create Account</button>
+            <button type="submit" class="auth-primary">Create Account</button>
         </form>
+        <p class="auth-footer">Already have an account? <a href="/login">Sign In</a></p>
+      </main>
         {{ password_script|safe }}
     </body>
     </html>
