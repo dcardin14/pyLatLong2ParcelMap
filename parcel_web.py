@@ -771,6 +771,102 @@ def logout():
     logout_user()
     return Response("Logged out successfully.", status=200)
 #----------------------------------------------------------------------
+# Shared controls for registration, login, and password reset. Passwords are
+# masked initially; JavaScript enhances the form but the server validates it.
+PASSWORD_FORM_STYLE = """
+<style>
+    .password-control {
+        display:flex;align-items:stretch;gap:8px;margin:10px 0 20px;
+    }
+    .password-control input {
+        flex:1;min-width:0;width:100%;box-sizing:border-box;
+        min-height:44px;padding:8px;font-size:16px;
+    }
+    .password-toggle {
+        flex:none;min-width:64px;min-height:44px;padding:8px 12px;
+        border:1px solid #999;border-radius:4px;background:#fff;
+        color:#1769aa;font:inherit;cursor:pointer;
+    }
+    .password-toggle[hidden] { display:none; }
+    .password-hint {
+        color:#555;font-size:14px;margin:-12px 0 20px;
+    }
+    .password-match {
+        margin:-12px 0 20px;min-height:1.2em;font-size:14px;
+    }
+    .password-match[data-match="yes"] { color:#176b35; }
+    .password-match[data-match="no"] { color:#a12020; }
+    .password-error {
+        background:#fff3e0;color:#8a4500;padding:12px;
+        border-radius:6px;margin:16px 0;
+    }
+</style>
+"""
+
+PASSWORD_FORM_SCRIPT = """
+<script>
+    (() => {
+        // Buttons stay hidden if JavaScript is disabled; the form still works.
+        document.querySelectorAll('.password-toggle').forEach(button => {
+            const field = document.getElementById(button.getAttribute('aria-controls'));
+            if (!field) return;
+
+            button.addEventListener('click', () => {
+                const visible = field.type === 'password';
+                field.type = visible ? 'text' : 'password';
+                button.textContent = visible ? 'Hide' : 'Show';
+                button.setAttribute('aria-label',
+                    (visible ? 'Hide ' : 'Show ') + button.dataset.passwordLabel);
+            });
+            button.hidden = false;
+        });
+
+        document.querySelectorAll('form[data-password-confirmation]').forEach(form => {
+            const password = form.elements.namedItem('password');
+            const confirm = form.elements.namedItem('confirm');
+            const feedback = form.querySelector('.password-match');
+
+            const update = () => {
+                const filled = confirm.value.length > 0;
+                const matches = password.value === confirm.value;
+                const mismatch = filled && !matches;
+                const message = !filled ? '' :
+                    (matches ? 'Passwords match.' : 'Passwords do not match.');
+                if (feedback.textContent !== message) feedback.textContent = message;
+                feedback.dataset.match = !filled ? '' : (matches ? 'yes' : 'no');
+                if (mismatch) confirm.setAttribute('aria-invalid', 'true');
+                else confirm.removeAttribute('aria-invalid');
+                return matches;
+            };
+
+            [password, confirm].forEach(field => {
+                field.addEventListener('input', update);
+                field.addEventListener('change', update);
+            });
+            window.addEventListener('pageshow', update);
+            form.addEventListener('submit', event => {
+                // Also check at submission in case autofill did not fire input.
+                if (!update()) {
+                    event.preventDefault();
+                    confirm.focus();
+                }
+            });
+            update();
+        });
+    })();
+</script>
+"""
+
+
+def render_password_page(template, **context):
+    return render_template_string(
+        template,
+        password_style=PASSWORD_FORM_STYLE,
+        password_script=PASSWORD_FORM_SCRIPT,
+        **context,
+    )
+
+
 # Password recovery
 @app.route("/forgot-password", methods=["GET", "POST"])
 @limiter.limit("3 per hour", methods=["POST"])
@@ -888,28 +984,21 @@ def reset_password(token):
             status=400
         )
 
+    error = ""
     if request.method == "POST":
         password = request.form.get("password", "")
         confirm = request.form.get("confirm", "")
 
         if not 12 <= len(password) <= 1024:
-            return Response(
-                "Password must be 12 to 1024 characters.",
-                status=400
-            )
+            error = "Password must be 12 to 1024 characters."
+        elif password != confirm:
+            error = "Passwords do not match."
+        else:
+            user.set_password(password)
+            db.session.commit()
+            return redirect(url_for("login"))
 
-        if password != confirm:
-            return Response(
-                "Passwords do not match.",
-                status=400
-            )
-
-        user.set_password(password)
-        db.session.commit()
-
-        return redirect(url_for("login"))
-
-    return """
+    return render_password_page("""
     <!doctype html>
     <html lang="en">
     <head>
@@ -917,30 +1006,42 @@ def reset_password(token):
         <meta name="viewport"
               content="width=device-width, initial-scale=1">
         <title>New Password - Texas Parcel Mapper</title>
+        {{ password_style|safe }}
     </head>
     <body style="font-family:Arial;max-width:450px;
                  margin:60px auto;padding:20px;">
         <h1>Choose a New Password</h1>
-        <form method="post">
-            <label>New password</label>
-            <input type="password" name="password"
-                   minlength="12" required
-                   autocomplete="new-password"
-                   style="display:block;width:100%;
-                          margin:10px 0 20px;">
+        {% if error %}
+        <div class="password-error" role="alert">{{ error }}</div>
+        {% endif %}
+        <form method="post" data-password-confirmation>
+            <label for="password">New password</label>
+            <div class="password-control">
+                <input type="password" id="password" name="password" required minlength="12" maxlength="1024"
+                       autocomplete="new-password" aria-describedby="password-hint">
+                <button type="button" class="password-toggle" hidden
+                        aria-controls="password" aria-label="Show new password"
+                        data-password-label="new password">Show</button>
+            </div>
+            <p id="password-hint" class="password-hint">Use 12 to 1024 characters.</p>
 
-            <label>Confirm password</label>
-            <input type="password" name="confirm"
-                   minlength="12" required
-                   autocomplete="new-password"
-                   style="display:block;width:100%;
-                          margin:10px 0 20px;">
+            <label for="confirm">Confirm password</label>
+            <div class="password-control">
+                <input type="password" id="confirm" name="confirm" required
+                       minlength="12" maxlength="1024" autocomplete="new-password"
+                       aria-describedby="password-match">
+                <button type="button" class="password-toggle" hidden
+                        aria-controls="confirm" aria-label="Show confirmation password"
+                        data-password-label="confirmation password">Show</button>
+            </div>
+            <p id="password-match" class="password-match" role="status" aria-live="polite"></p>
 
             <button type="submit">Reset Password</button>
         </form>
+        {{ password_script|safe }}
     </body>
     </html>
-    """
+    """, error=error), (400 if error else 200)
 #----------------------------------------------------------------------
 @app.route("/login", methods=["GET", "POST"])
 def login():
@@ -983,27 +1084,31 @@ def login():
         </div>
         """
 
-    return """
+    return render_password_page("""
     <!doctype html>
     <html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Login - Texas Parcel Mapper</title>
+        {{ password_style|safe }}
     </head>
     <body style="font-family:Arial;max-width:450px;margin:60px auto;padding:20px;">
         <h1>Customer Login</h1>
-        {success_message}
+        {{ success_message|safe }}
         <form method="post" action="/login">
             <label>Email address</label>
             <input type="email" name="email" required
                    autocomplete="email"
                    style="display:block;width:100%;margin:10px 0 20px;">
 
-            <label>Password</label>
-            <input type="password" name="password" required
-                   autocomplete="current-password"
-                   style="display:block;width:100%;margin:10px 0 20px;">
+            <label for="password">Password</label>
+            <div class="password-control">
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+                <button type="button" class="password-toggle" hidden
+                        aria-controls="password" aria-label="Show password"
+                        data-password-label="password">Show</button>
+            </div>
 
         <button type="submit">Sign In</button>
         </form>
@@ -1059,27 +1164,31 @@ def login():
                 </a>
             </p>
         </section>
+        {{ password_script|safe }}
     </body>
     </html>
-    """.replace("{success_message}", success_message)
+    """, success_message=success_message)
 #----------------------------------------------------------------------
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
+        confirm = request.form.get("confirm", "")
 
         if not email or len(email) > 255 or "@" not in email:
-            return Response("Invalid email address.", status=400)
+            return register_form(email[:255], "Invalid email address.", 400)
 
         if len(password) < 12 or len(password) > 1024:
-            return Response(
-                "Password must contain between 12 and 1024 characters.",
-                status=400,
+            return register_form(
+                email, "Password must contain between 12 and 1024 characters.", 400
             )
 
+        if password != confirm:
+            return register_form(email, "Passwords do not match.", 400)
+
         if User.query.filter_by(email=email).first():
-            return Response("Account already exists.", status=409)
+            return register_form(email, "Account already exists.", 409)
 
         user = User(email=email)
         user.set_password(password)
@@ -1089,36 +1198,61 @@ def register():
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
-            return Response("Account already exists.", status=409)
+            return register_form(email, "Account already exists.", 409)
 
         return redirect(url_for("login", registered="1"))
-    return """
+    return register_form()
+
+
+def register_form(email="", error="", status=200):
+    return render_password_page("""
     <!doctype html>
     <html lang="en">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>Create Account - Texas Parcel Mapper</title>
+        {{ password_style|safe }}
     </head>
     <body style="font-family:Arial;max-width:450px;margin:60px auto;padding:20px;">
         <h1>Create Your Account</h1>
         <p>Start your 7-day free trial.</p>
 
-        <form method="post" action="/register">
-            <label>Email address</label>
-            <input type="email" name="email" required
+        {% if error %}
+        <div class="password-error" role="alert">{{ error }}</div>
+        {% endif %}
+        <form method="post" action="/register" data-password-confirmation>
+            <label for="email">Email address</label>
+            <input type="email" id="email" name="email" required maxlength="255" value="{{ email }}"
                    autocomplete="email" style="display:block;width:100%;margin:10px 0 20px;">
 
-            <label>Password</label>
-            <input type="password" name="password" required minlength="12"
-                   autocomplete="new-password"
-                   style="display:block;width:100%;margin:10px 0 20px;">
+            <label for="password">Password</label>
+            <div class="password-control">
+                <input type="password" id="password" name="password" required minlength="12" maxlength="1024"
+                       autocomplete="new-password" aria-describedby="password-hint">
+                <button type="button" class="password-toggle" hidden
+                        aria-controls="password" aria-label="Show password"
+                        data-password-label="password">Show</button>
+            </div>
+            <p id="password-hint" class="password-hint">Use 12 to 1024 characters.</p>
+
+            <label for="confirm">Confirm password</label>
+            <div class="password-control">
+                <input type="password" id="confirm" name="confirm" required
+                       minlength="12" maxlength="1024" autocomplete="new-password"
+                       aria-describedby="password-match">
+                <button type="button" class="password-toggle" hidden
+                        aria-controls="confirm" aria-label="Show confirmation password"
+                        data-password-label="confirmation password">Show</button>
+            </div>
+            <p id="password-match" class="password-match" role="status" aria-live="polite"></p>
 
             <button type="submit">Create Account</button>
         </form>
+        {{ password_script|safe }}
     </body>
     </html>
-    """
+    """, email=email, error=error), status
 
 #----------------------------------------------------------------------
 PAGE = """<!doctype html><html lang="en"><head>
