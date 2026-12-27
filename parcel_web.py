@@ -51,6 +51,10 @@ GOOGLE_TAG = """
 BASE = Path(__file__).resolve().parent
 MAX_BYTES = 25 * 1024 * 1024
 app = Flask(__name__)
+
+# Temporary free access for registered users; subscriptions are enforced by default.
+app.config["FREE_ACCESS"] = os.environ.get("FREE_ACCESS", "false").strip().lower() == "true"
+
 limiter = Limiter(
     get_remote_address,
     app=app,
@@ -139,7 +143,7 @@ def require_authentication():
 
     if request.endpoint in public_endpoints:
         return None
-    # Allow logged-in customers with a valid subscription.
+    # Allow authenticated customers during free access, or with a valid subscription.
     protected_customer_endpoints = {
     "index",
     "confirm_parcel",
@@ -149,6 +153,9 @@ def require_authentication():
 
     if request.endpoint in protected_customer_endpoints:
         if current_user.is_authenticated:
+            if app.config["FREE_ACCESS"]:
+                return None
+
             from datetime import datetime, timezone
 
             if current_user.subscription_status == "active":
@@ -548,6 +555,10 @@ def recover_missing_checkout(stripe_client, user):
 def subscribe():
     if not current_user.is_authenticated:
         return redirect(url_for("login"))
+
+    # Handle both GET and POST before any new Stripe checkout is created.
+    if app.config["FREE_ACCESS"]:
+        return redirect(url_for("index"), code=303 if request.method == "POST" else 302)
 
     if request.method == "GET":
         if current_user.subscription_status in ("trialing", "active"):
@@ -1156,6 +1167,9 @@ def login():
 
         login_user(user)
 
+        if app.config["FREE_ACCESS"]:
+            return redirect(url_for("index"))
+
         return redirect(url_for("subscribe"))
 
     success_message = ""
@@ -1171,11 +1185,16 @@ def login():
         </div>
         """
     if request.args.get("registered") == "1":
-        success_message = """
+        registered_message = (
+            "Please sign in to start mapping for free."
+            if app.config["FREE_ACCESS"]
+            else "Please sign in to start your 7-day free trial."
+        )
+        success_message = f"""
         <div class="auth-notice" role="status">
             <strong>Account created successfully!</strong>
             <p style="margin-bottom:0;">
-                Please sign in to start your 7-day free trial.
+                {registered_message}
             </p>
         </div>
         """
@@ -1212,7 +1231,11 @@ def login():
         <p class="auth-footer"><a href="/forgot-password">Forgot your password?</a></p>
         <div class="auth-separator">New to Texas Parcel Mapper?</div>
         <a href="/register" class="auth-secondary">Create an Account</a>
+        {% if config["FREE_ACCESS"] %}
+        <p class="auth-footer">Free for a limited time. No credit card required.</p>
+        {% else %}
         <p class="auth-footer">Start your 7-day free trial</p>
+        {% endif %}
 
         <section aria-labelledby="demo-heading" class="auth-demo">
             <h2 id="demo-heading">
@@ -1293,7 +1316,11 @@ def register_form(email="", error="", status=200):
       <main class="auth-card">
         <a class="auth-brand" href="/">Texas Parcel Mapper</a>
         <h1>Create Your Account</h1>
+        {% if config["FREE_ACCESS"] %}
+        <p class="auth-intro">Create a free account. No credit card required.</p>
+        {% else %}
         <p class="auth-intro">Start your 7-day free trial.</p>
+        {% endif %}
 
         {% if error %}
         <div class="password-error" role="alert">{{ error }}</div>
@@ -1386,9 +1413,16 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f6f8;padding:1rem;
 button:disabled{opacity:.6;cursor:wait}
 </style></head><body><main>
 <h1>Texas Parcel Mapper</h1>
+{% if config["FREE_ACCESS"] %}
+<p style="background:#e8f5e9;padding:1rem;border-radius:9px">
+    <strong>Free access for a limited time.</strong> Enjoy Texas Parcel Mapper without a subscription requirement.
+</p>
+{% endif %}
+{% if not config["FREE_ACCESS"] or current_user.stripe_customer_id %}
 <p>
     <a href="{{ url_for('billing') }}">Manage Subscription</a>
 </p>
+{% endif %}
 <p>Upload a <strong>GPS-tagged photo</strong> or use your <strong>current location</strong>, then click <strong>Identify Parcel</strong> to generate a map showing the parcel and its ownership information.</p><form id="parcel_form" method="post" enctype="multipart/form-data">
 <label for="photo"><strong>Select original photograph</strong></label>
 <input id="photo" type="file" name="photo" accept="image/jpeg,image/heic,image/heif,image/tiff">

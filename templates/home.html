@@ -9,7 +9,7 @@
     <title>Texas Parcel Mapper | Find Texas Property Owners Using GPS</title>
 
     <meta name="description"
-          content="Identify Texas property owners, locate parcel boundaries and generate downloadable parcel maps using your phone's GPS or a geotagged photograph.">
+          content="Identify Texas property owners, locate parcel boundaries and generate downloadable parcel maps using your phone's GPS or a geotagged photograph.{% if config.get('FREE_ACCESS', False) %} Free for a limited time; no credit card required.{% endif %}">
 
     <link rel="canonical" href="https://texasparcelmapper.com/">
 
@@ -39,16 +39,29 @@
         </p>
 
         <a class="button" href="{{ url_for('register') }}">
+            {% if config.get('FREE_ACCESS', False) %}
+            Create Your Free Account
+            {% else %}
             Start Your 7-Day Free Trial
+            {% endif %}
         </a>
 
         <p class="pricing">
+            {% if config.get('FREE_ACCESS', False) %}
+            Free access for a limited time.
+            No credit card required.
+            {% else %}
             $19.99/month after trial.
             Payment card required. Cancel anytime.
+            {% endif %}
         </p>
 
         <a href="{{ url_for('index') }}">
+            {% if config.get('FREE_ACCESS', False) %}
+            Already registered? Open Parcel Mapper
+            {% else %}
             Already a subscriber? Open Parcel Mapper
+            {% endif %}
         </a>
     </section>
 
@@ -146,10 +159,18 @@
         <h2>Spend Less Time Identifying Parcels</h2>
 
         <a class="button" href="{{ url_for('register') }}">
+            {% if config.get('FREE_ACCESS', False) %}
+            Create Your Free Account
+            {% else %}
             Start Your Free Trial
+            {% endif %}
         </a>
 
+        {% if config.get('FREE_ACCESS', False) %}
+        <p>Free for a limited time. No credit card required.</p>
+        {% else %}
         <p>Seven days free. Then $19.99 per month.</p>
+        {% endif %}
     </section>
 
 </main>
