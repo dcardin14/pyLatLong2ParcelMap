@@ -1236,7 +1236,7 @@ def login():
         {% else %}
         <p class="auth-footer">Start your 7-day free trial</p>
         {% endif %}
-
+        {% if not config.get('FREE_ACCESS', False) %}
         <section aria-labelledby="demo-heading" class="auth-demo">
             <h2 id="demo-heading">
                 Watch a Demonstration
@@ -1261,6 +1261,7 @@ def login():
                 </a>
             </p>
         </section>
+        {% endif %}
       </main>
         {{ password_script|safe }}
     </body>

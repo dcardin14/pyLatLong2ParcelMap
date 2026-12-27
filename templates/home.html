@@ -96,6 +96,7 @@
         </div>
     </section>
 
+    {% if not config.get('FREE_ACCESS', False) %}
     <section class="demo">
         <h2>Watch Texas Parcel Mapper in Action</h2>
 
@@ -124,6 +125,7 @@
             </article>
         </div>
     </section>
+    {% endif %}
 
     <section>
         <h2>Designed for Land Professionals</h2>
